@@ -1,0 +1,19 @@
+# version: 0.0.0
+# 1280x736 / 39 frames / 24 fps. Channel 25 retains the joint audio state.
+var {
+    file_ctx = "h3_cpp/build/ops41_unset_ctx.npy"
+    file_tags = "h3_cpp/build/ops41_unset_tags.npy"
+    file_10 = "h3_cpp/build/ops41_unset_10.npy"
+    file_20 = "h3_cpp/build/ops41_unset_20.npy"
+}
+fn main() {
+    model = load_dit("h3_cpp/build/fl2va_dit_q6k_q8.gguf", family = "minimax_h3", params_backend = "disk")
+    start = tensor::load(file_10)
+    condition = {crossattn = tensor::load(file_ctx), token_types = tensor::load(file_tags)}
+    predict = predictor(model, condition, audio_length = 65, fps = 24)
+    sigmas = make_sigmas(predict, latent = start, steps = 20, scheduler = "discrete")
+    rng = make_rng("cpu", seed = 12345)
+    latent = sample(start, sigmas[10:21], predict = predict, method = "euler", rng = rng)
+    saved = tensor::save(file_20, latent)
+    return {checkpoint = saved}
+}

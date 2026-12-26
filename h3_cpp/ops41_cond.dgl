@@ -1,0 +1,17 @@
+# version: 0.0.0
+# Preserve both text conditions.
+var {
+    file_ctx = "h3_cpp/build/ops41_unset_ctx.npy"
+    file_tags = "h3_cpp/build/ops41_unset_tags.npy"
+    width = 1280
+    height = 736
+    prompt = "A cinematic macro nature shot. A single vivid orange monarch butterfly with crisp black veins and small white spots rests on the edge of a bright green leaf in a sunlit meadow. The butterfly fills the center of the frame. Its wings slowly open and close, showing their symmetrical orange and black pattern. Its feet stay on the leaf. The leaf sways gently in a light breeze. Soft green grass and warm golden bokeh in the background, sharp focus on the butterfly, steady camera, natural daylight. No titles or text. Quiet natural ambience only."
+}
+
+fn main() {
+    text = load_text_encoder("models/MiniMax-H3/FL2VA/text_encoder/model.safetensors.index.json", family = "minimax_h3", params_backend = "disk")
+    condition = encode_prompt(text, prompt, width = width, height = height)
+    ctx = tensor::save(file_ctx, condition.crossattn)
+    tags = tensor::save(file_tags, condition.token_types)
+    return {context = ctx, token_types = tags}
+}

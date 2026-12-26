@@ -1,0 +1,21 @@
+# version: 0.0.0
+# H3 stores stereo audio in the last channel of the joint Euler state.
+var {
+    file_20 = "h3_cpp/build/unset_20.npy"
+    weights = "output/.frame-studio/unset/model.safetensors"
+    wav = "output/.frame-studio/unset/audio.wav"
+    frame_count = 39
+}
+fn main() {
+    audio_vae = load_audio_vae(weights, family = "minimax_h3", params_backend = "cpu")
+    # Match the exact ceil-divided length used by both samplers.
+    shape = [math::ceil_div(frame_count * 40, 24), 2, 32, 1]
+    packed = tensor::load(file_20)
+    tail = packed[:, :, :, 24:]
+    flat = tensor::reshape(tail, [tensor::numel(tail)])
+    z = tensor::div(tensor::reshape(flat[:math::product(shape)], shape), 4)
+    audio = audio_vae_decode(audio_vae, z)
+    saved = audio::save(wav, audio, format = "pcm16")
+    return {output_path = saved}
+}
+

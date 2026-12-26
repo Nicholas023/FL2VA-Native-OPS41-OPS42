@@ -1,0 +1,19 @@
+# version: 0.0.0
+# FL2VA, video only: strip the joint audio channels, not the time axis.
+var {
+    frame_count = 56
+    file_20 = "h3_cpp/build/quick_unset_20.npy"
+    avi = "output/quick_unset_736.avi"
+    tw = 256
+    th = 288
+    fraction = 0.18
+}
+fn main() {
+    vae = load_vae("models/MiniMax-H3/FL2VA/video_vae/model.safetensors", family = "minimax_h3", params_backend = "disk")
+    v = latent_shape(vae, width = 1280, height = 736, frames = frame_count)
+    latent = tensor::load(file_20)
+    video_latent = latent[:, :, :v[2], :v[3]]
+    output_frames = vae_decode(vae, dit_to_vae_latents(vae, video_latent), tiling = tiling(temporal_tiling = true, tile_size_w = tw, tile_size_h = th, target_overlap = fraction))
+    saved = video::save(avi, {frames = output_frames, fps_num = 24, fps_den = 1})
+    return {output_path = saved}
+}

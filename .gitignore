@@ -1,0 +1,21 @@
+# Local binaries, dependencies, checkpoints and personal outputs
+/h3_cpp/build/
+/models/
+/output/
+/work/
+/tools/
+/.vs/
+*.safetensors
+*.gguf
+*.npy
+*.bin
+*.exe
+*.dll
+*.lib
+*.obj
+*.pdb
+*.zip
+*.log
+*.mp4
+*.avi
+*.wav

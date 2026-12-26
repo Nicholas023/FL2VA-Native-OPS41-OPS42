@@ -1,0 +1,22 @@
+# version: 0.0.0
+# Aligned H3 video and joint audio state; shape is validated by the Rust runner.
+var {
+    video_length = 17
+    sound_length = 94
+    file_ctx = "h3_cpp/build/ops41_unset_ctx.npy"
+    file_tags = "h3_cpp/build/ops41_unset_tags.npy"
+    file_10 = "h3_cpp/build/ops41_unset_10.npy"
+    seed = 12345
+}
+fn main() {
+    model = load_dit("h3_cpp/build/fl2va_dit_q6k_q8.gguf", family = "minimax_h3", params_backend = "disk")
+    base = tensor::zeros([80, 46, video_length, 25, 1])
+    condition = {crossattn = tensor::load(file_ctx), token_types = tensor::load(file_tags)}
+    predict = predictor(model, condition, audio_length = sound_length, fps = 24)
+    sigmas = make_sigmas(predict, latent = base, steps = 20, scheduler = "discrete")
+    rng = make_rng("cpu", seed = seed)
+    start = add_noise(predict, base, tensor::randn_like(base, rng = rng), sigma = sigmas[0])
+    latent = sample(start, sigmas[0:11], predict = predict, method = "euler", rng = rng)
+    saved = tensor::save(file_10, latent)
+    return {checkpoint = saved}
+}
